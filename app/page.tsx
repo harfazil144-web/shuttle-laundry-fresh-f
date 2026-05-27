@@ -1,65 +1,138 @@
-import Image from "next/image";
-
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-white">
+      <nav className="max-w-6xl mx-auto px-6 py-6 flex justify-between items-center">
+        <a href="/" className="flex items-center gap-3 font-bold text-blue-600">
+          <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow">
+            👕
+          </div>
+          Shuttle Laundry
+        </a>
+
+        <div className="flex items-center gap-3">
+          <a
+            href="/tracking"
+            className="hidden sm:inline-block text-gray-600 hover:text-blue-600 font-semibold"
+          >
+            Tracking
+          </a>
+
+          <a
+            href="/admin/login"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-semibold shadow"
+          >
+            Admin
+          </a>
+        </div>
+      </nav>
+
+      <section className="max-w-5xl mx-auto px-6 py-20 md:py-28 text-center">
+        <p className="inline-block bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-semibold mb-5">
+          Laundry Service Management
+        </p>
+
+        <h1 className="text-5xl md:text-6xl font-black text-gray-950 leading-tight mb-6">
+          Track Your Laundry in Real-Time
+        </h1>
+
+        <p className="text-xl text-blue-600 font-bold mb-4">
+          Membuat Hidupmu Lebih Bersih, Rapih, dan Efisien
+        </p>
+
+        <p className="text-gray-600 text-lg leading-relaxed mb-8 max-w-2xl mx-auto">
+          Shuttle Laundry membantu pelanggan mengecek status laundry secara
+          mudah, cepat, dan transparan. Admin juga bisa mengelola pesanan
+          laundry dalam satu dashboard modern.
+        </p>
+
+        <div className="flex flex-col sm:flex-row justify-center gap-4">
+          <a
+            href="/tracking"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold shadow-lg text-center"
+          >
+            Track Laundry
+          </a>
+
+          <a
+            href="/admin/login"
+            className="bg-white hover:bg-blue-50 text-blue-600 px-8 py-4 rounded-2xl font-bold border border-blue-100 shadow text-center"
+          >
+            Login Admin
+          </a>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 mt-12 max-w-xl mx-auto">
+          <div className="bg-white rounded-2xl p-4 shadow border border-blue-50">
+            <h3 className="text-2xl font-black text-blue-600">24/7</h3>
+            <p className="text-sm text-gray-500">Tracking online</p>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 shadow border border-blue-50">
+            <h3 className="text-2xl font-black text-blue-600">Real</h3>
+            <p className="text-sm text-gray-500">Update status</p>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 shadow border border-blue-50">
+            <h3 className="text-2xl font-black text-blue-600">Clean</h3>
+            <p className="text-sm text-gray-500">Modern system</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-6 py-16">
+        <div className="text-center mb-10">
+          <p className="inline-block bg-blue-100 text-blue-600 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+            Fitur Utama
+          </p>
+
+          <h2 className="text-4xl font-black text-gray-950">
+            Sistem Laundry yang Simpel dan Modern
+          </h2>
+
+          <p className="text-gray-600 mt-3 max-w-2xl mx-auto">
+            Website ini dibuat agar pelanggan dan admin bisa lebih mudah
+            memantau proses laundry dari awal sampai selesai.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-3xl p-6 shadow border border-blue-50">
+            <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mb-5">
+              📍
+            </div>
+            <h3 className="text-xl font-black text-gray-900 mb-2">
+              Tracking Real-Time
+            </h3>
+            <p className="text-gray-600">
+              Pelanggan cukup memasukkan nomor invoice untuk melihat status laundry.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl p-6 shadow border border-blue-50">
+            <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mb-5">
+              🧾
+            </div>
+            <h3 className="text-xl font-black text-gray-900 mb-2">
+              CRUD Pesanan
+            </h3>
+            <p className="text-gray-600">
+              Admin bisa menambah, mengedit, menghapus, dan mengubah status pesanan.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl p-6 shadow border border-blue-50">
+            <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-3xl mb-5">
+              ⚡
+            </div>
+            <h3 className="text-xl font-black text-gray-900 mb-2">
+              Cepat dan Efisien
+            </h3>
+            <p className="text-gray-600">
+              Tampilan ringan, mudah digunakan, dan cocok untuk kebutuhan laundry modern.
+            </p>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+    </main>
   );
 }
