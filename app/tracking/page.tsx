@@ -1,36 +1,51 @@
 "use client";
 
 import { useState } from "react";
-import { defaultOrders, Order, statusList } from "@/app/data/orders";
+import { supabase } from "@/app/lib/supabase";
+import { statusList } from "@/app/data/orders";
+
+type Order = {
+  id: number;
+  name: string;
+  phone: string;
+  invoice: string;
+  service: string;
+  status: string;
+  weight: string;
+  price: string;
+};
 
 export default function TrackingPage() {
   const [invoice, setInvoice] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleTrack = () => {
+  const handleTrack = async () => {
     if (!invoice) {
       alert("Masukkan nomor invoice dulu.");
       return;
     }
 
-    const savedOrders = localStorage.getItem("orders");
+    setLoading(true);
+    setOrder(null);
+    setNotFound(false);
 
-    const orders: Order[] = savedOrders
-      ? JSON.parse(savedOrders)
-      : defaultOrders;
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .ilike("invoice", invoice)
+      .single();
 
-    const foundOrder = orders.find(
-      (item) => item.invoice.toLowerCase() === invoice.toLowerCase()
-    );
-
-    if (foundOrder) {
-      setOrder(foundOrder);
-      setNotFound(false);
-    } else {
+    if (error || !data) {
       setOrder(null);
       setNotFound(true);
+    } else {
+      setOrder(data);
+      setNotFound(false);
     }
+
+    setLoading(false);
   };
 
   const currentStatusIndex = order
@@ -48,10 +63,7 @@ export default function TrackingPage() {
         </a>
 
         <div className="flex items-center gap-3">
-          <a
-            href="/"
-            className="text-gray-600 hover:text-blue-600 font-semibold"
-          >
+          <a href="/" className="text-gray-600 hover:text-blue-600 font-semibold">
             Home
           </a>
 
@@ -98,9 +110,10 @@ export default function TrackingPage() {
 
             <button
               onClick={handleTrack}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold shadow"
+              disabled={loading}
+              className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white px-8 py-4 rounded-2xl font-bold shadow"
             >
-              Cek Status
+              {loading ? "Mencari..." : "Cek Status"}
             </button>
           </div>
         </div>
@@ -129,7 +142,7 @@ export default function TrackingPage() {
                 Cek Status
               </h3>
               <p className="text-gray-600">
-                Status laundry akan muncul sesuai data yang diupdate admin.
+                Status laundry akan muncul sesuai data dari database Supabase.
               </p>
             </div>
 

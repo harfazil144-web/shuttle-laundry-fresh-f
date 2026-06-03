@@ -2,13 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { defaultOrders, Order, statusList } from "@/app/data/orders";
+import { supabase } from "@/app/lib/supabase";
+import { statusList } from "@/app/data/orders";
+
+type Order = {
+  id: number;
+  name: string;
+  phone: string;
+  invoice: string;
+  service: string;
+  status: string;
+  weight: string;
+  price: string;
+};
 
 export default function AdminDashboardPage() {
   const router = useRouter();
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -27,19 +40,26 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const savedOrders = localStorage.getItem("orders");
-
-    if (savedOrders) {
-      setOrders(JSON.parse(savedOrders));
-    } else {
-      setOrders(defaultOrders);
-      localStorage.setItem("orders", JSON.stringify(defaultOrders));
-    }
+    fetchOrders();
   }, [router]);
 
-  const saveOrders = (newOrders: Order[]) => {
-    setOrders(newOrders);
-    localStorage.setItem("orders", JSON.stringify(newOrders));
+  const fetchOrders = async () => {
+    setLoading(true);
+
+    const { data, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      alert("Gagal mengambil data: " + error.message);
+      console.log("SUPABASE ERROR:", error);
+      setOrders([]);
+    } else {
+      setOrders(data || []);
+    }
+
+    setLoading(false);
   };
 
   const resetForm = () => {
@@ -52,35 +72,32 @@ export default function AdminDashboardPage() {
     setEditingOrder(null);
   };
 
-  const addOrder = () => {
+  const addOrder = async () => {
     if (!name || !phone || !invoice || !weight || !price) {
       alert("Lengkapi semua data pesanan dulu.");
       return;
     }
 
-    const invoiceAlreadyExists = orders.some(
-      (order) => order.invoice.toLowerCase() === invoice.toLowerCase()
-    );
+    const { error } = await supabase.from("orders").insert([
+      {
+        name,
+        phone,
+        invoice,
+        service,
+        status: "Diterima",
+        weight,
+        price,
+      },
+    ]);
 
-    if (invoiceAlreadyExists) {
-      alert("Nomor invoice sudah digunakan. Gunakan invoice lain.");
+    if (error) {
+      alert("Gagal menambah pesanan: " + error.message);
+      console.log("SUPABASE INSERT ERROR:", error);
       return;
     }
 
-    const newOrder: Order = {
-      id: Date.now(),
-      name,
-      phone,
-      invoice,
-      service,
-      status: "Diterima",
-      weight,
-      price,
-    };
-
-    const newOrders = [newOrder, ...orders];
-    saveOrders(newOrders);
     resetForm();
+    fetchOrders();
   };
 
   const startEditOrder = (order: Order) => {
@@ -98,7 +115,7 @@ export default function AdminDashboardPage() {
     });
   };
 
-  const updateOrder = () => {
+  const updateOrder = async () => {
     if (!editingOrder) return;
 
     if (!name || !phone || !invoice || !weight || !price) {
@@ -106,53 +123,60 @@ export default function AdminDashboardPage() {
       return;
     }
 
-    const invoiceAlreadyExists = orders.some(
-      (order) =>
-        order.invoice.toLowerCase() === invoice.toLowerCase() &&
-        order.id !== editingOrder.id
-    );
+    const { error } = await supabase
+      .from("orders")
+      .update({
+        name,
+        phone,
+        invoice,
+        service,
+        weight,
+        price,
+      })
+      .eq("id", editingOrder.id);
 
-    if (invoiceAlreadyExists) {
-      alert("Nomor invoice sudah digunakan pesanan lain.");
+    if (error) {
+      alert("Gagal mengubah pesanan: " + error.message);
+      console.log("SUPABASE UPDATE ERROR:", error);
       return;
     }
 
-    const newOrders = orders.map((order) =>
-      order.id === editingOrder.id
-        ? {
-            ...order,
-            name,
-            phone,
-            invoice,
-            service,
-            weight,
-            price,
-          }
-        : order
-    );
-
-    saveOrders(newOrders);
     resetForm();
+    fetchOrders();
   };
 
-  const updateStatus = (id: number, newStatus: string) => {
-    const newOrders = orders.map((order) =>
-      order.id === id ? { ...order, status: newStatus } : order
-    );
+  const updateStatus = async (id: number, newStatus: string) => {
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: newStatus })
+      .eq("id", id);
 
-    saveOrders(newOrders);
+    if (error) {
+      alert("Gagal mengubah status: " + error.message);
+      console.log("SUPABASE STATUS ERROR:", error);
+      return;
+    }
+
+    fetchOrders();
   };
 
-  const deleteOrder = (id: number) => {
+  const deleteOrder = async (id: number) => {
     const confirmDelete = confirm("Yakin mau hapus data ini?");
     if (!confirmDelete) return;
 
-    const newOrders = orders.filter((order) => order.id !== id);
-    saveOrders(newOrders);
+    const { error } = await supabase.from("orders").delete().eq("id", id);
+
+    if (error) {
+      alert("Gagal menghapus pesanan: " + error.message);
+      console.log("SUPABASE DELETE ERROR:", error);
+      return;
+    }
 
     if (editingOrder?.id === id) {
       resetForm();
     }
+
+    fetchOrders();
   };
 
   const logout = () => {
@@ -236,7 +260,7 @@ export default function AdminDashboardPage() {
               </h1>
 
               <p className="text-gray-600 mt-2">
-                Tambah pesanan, edit data, ubah status, dan cari pesanan pelanggan.
+                Data pesanan sekarang tersimpan online di Supabase.
               </p>
             </div>
 
@@ -270,7 +294,7 @@ export default function AdminDashboardPage() {
               <p className="text-gray-500">
                 {editingOrder
                   ? "Ubah data pesanan lalu klik Simpan Perubahan."
-                  : "Masukkan data laundry pelanggan baru."}
+                  : "Pesanan baru akan masuk ke database Supabase."}
               </p>
             </div>
 
@@ -381,58 +405,69 @@ export default function AdminDashboardPage() {
               </thead>
 
               <tbody>
-                {filteredOrders.map((order) => (
-                  <tr key={order.id} className="border-b hover:bg-blue-50">
-                    <td className="p-4 font-bold text-blue-600">{order.invoice}</td>
-                    <td className="p-4 text-gray-800">{order.name}</td>
-                    <td className="p-4 text-gray-800">{order.phone}</td>
-                    <td className="p-4 text-gray-800">{order.service}</td>
-                    <td className="p-4 text-gray-800">{order.weight}</td>
-                    <td className="p-4 text-gray-800">{order.price}</td>
-
-                    <td className="p-4">
-                      <div className="flex flex-col gap-2">
-                        <span
-                          className={`w-fit px-3 py-1 rounded-full text-xs font-bold ${getStatusBadgeClass(
-                            order.status
-                          )}`}
-                        >
-                          {order.status}
-                        </span>
-
-                        <select
-                          value={order.status}
-                          onChange={(e) => updateStatus(order.id, e.target.value)}
-                          className="border rounded-xl px-3 py-2 bg-white text-gray-700"
-                        >
-                          {statusList.map((status) => (
-                            <option key={status}>{status}</option>
-                          ))}
-                        </select>
-                      </div>
-                    </td>
-
-                    <td className="p-4">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => startEditOrder(order)}
-                          className="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-xl font-semibold"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          onClick={() => deleteOrder(order.id)}
-                          className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold"
-                        >
-                          Hapus
-                        </button>
-                      </div>
+                {loading && (
+                  <tr>
+                    <td colSpan={8} className="p-8 text-center text-gray-500">
+                      Mengambil data dari Supabase...
                     </td>
                   </tr>
-                ))}
+                )}
 
-                {filteredOrders.length === 0 && (
+                {!loading &&
+                  filteredOrders.map((order) => (
+                    <tr key={order.id} className="border-b hover:bg-blue-50">
+                      <td className="p-4 font-bold text-blue-600">
+                        {order.invoice}
+                      </td>
+                      <td className="p-4 text-gray-800">{order.name}</td>
+                      <td className="p-4 text-gray-800">{order.phone}</td>
+                      <td className="p-4 text-gray-800">{order.service}</td>
+                      <td className="p-4 text-gray-800">{order.weight}</td>
+                      <td className="p-4 text-gray-800">{order.price}</td>
+
+                      <td className="p-4">
+                        <div className="flex flex-col gap-2">
+                          <span
+                            className={`w-fit px-3 py-1 rounded-full text-xs font-bold ${getStatusBadgeClass(
+                              order.status
+                            )}`}
+                          >
+                            {order.status}
+                          </span>
+
+                          <select
+                            value={order.status}
+                            onChange={(e) => updateStatus(order.id, e.target.value)}
+                            className="border rounded-xl px-3 py-2 bg-white text-gray-700"
+                          >
+                            {statusList.map((status) => (
+                              <option key={status}>{status}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </td>
+
+                      <td className="p-4">
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => startEditOrder(order)}
+                            className="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-xl font-semibold"
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            onClick={() => deleteOrder(order.id)}
+                            className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                {!loading && filteredOrders.length === 0 && (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-gray-500">
                       Data pesanan tidak ditemukan.
